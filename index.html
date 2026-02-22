@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Internship & Placement Tracker</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== NAVIGATION BAR ===== -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-brand">
+      <i class="fas fa-briefcase nav-icon"></i>
+      <span class="nav-title">Internship & Placement Tracker</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-nav" id="dashboardBtn" onclick="showSection('dashboard')" aria-label="Dashboard">
+        <i class="fas fa-chart-pie"></i>
+        <span>Dashboard</span>
+      </button>
+      <button class="btn-nav" id="applicationsBtn" onclick="showSection('applications')" aria-label="Applications">
+        <i class="fas fa-list-check"></i>
+        <span>Applications</span>
+      </button>
+      <button class="btn-nav btn-add-nav" onclick="openModal()" aria-label="Add Application">
+        <i class="fas fa-plus"></i>
+        <span>Add New</span>
+      </button>
+      <button class="dark-toggle" id="darkToggle" onclick="toggleDarkMode()" aria-label="Toggle dark mode">
+        <i class="fas fa-moon" id="darkIcon"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== HERO SECTION ===== -->
+  <header class="hero-section" id="heroSection">
+    <div class="hero-content">
+      <h1 class="hero-title">Track Your Career Journey</h1>
+      <p class="hero-subtitle">Manage all your internship & placement applications in one place — organized, visualized, and under control.</p>
+      <div class="hero-actions">
+        <button class="btn-primary hero-btn" onclick="openModal()">
+          <i class="fas fa-plus-circle"></i> Add Application
+        </button>
+        <button class="btn-outline hero-btn" onclick="showSection('dashboard')">
+          <i class="fas fa-chart-bar"></i> View Dashboard
+        </button>
+      </div>
+    </div>
+    <div class="hero-illustration">
+      <div class="hero-card-preview">
+        <div class="preview-card applied"><i class="fas fa-paper-plane"></i> Applied</div>
+        <div class="preview-card interview"><i class="fas fa-comments"></i> Interview</div>
+        <div class="preview-card selected"><i class="fas fa-check-circle"></i> Selected</div>
+        <div class="preview-card rejected"><i class="fas fa-times-circle"></i> Rejected</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-container">
+
+    <!-- ===== DASHBOARD SECTION ===== -->
+    <section class="section" id="dashboard" aria-label="Dashboard">
+      <div class="section-header">
+        <h2 class="section-title"><i class="fas fa-chart-pie"></i> Dashboard</h2>
+        <p class="section-subtitle">Overview of your application journey</p>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="summary-grid" role="region" aria-label="Summary statistics">
+        <article class="summary-card total">
+          <div class="summary-icon"><i class="fas fa-layer-group"></i></div>
+          <div class="summary-info">
+            <span class="summary-label">Total Applications</span>
+            <span class="summary-value" id="totalCount">0</span>
+          </div>
+        </article>
+        <article class="summary-card interview">
+          <div class="summary-icon"><i class="fas fa-comments"></i></div>
+          <div class="summary-info">
+            <span class="summary-label">Interviews</span>
+            <span class="summary-value" id="interviewCount">0</span>
+          </div>
+        </article>
+        <article class="summary-card rejected">
+          <div class="summary-icon"><i class="fas fa-ban"></i></div>
+          <div class="summary-info">
+            <span class="summary-label">Rejected</span>
+            <span class="summary-value" id="rejectedCount">0</span>
+          </div>
+        </article>
+        <article class="summary-card selected">
+          <div class="summary-icon"><i class="fas fa-trophy"></i></div>
+          <div class="summary-info">
+            <span class="summary-label">Selected</span>
+            <span class="summary-value" id="selectedCount">0</span>
+          </div>
+        </article>
+        <article class="summary-card success-rate">
+          <div class="summary-icon"><i class="fas fa-percent"></i></div>
+          <div class="summary-info">
+            <span class="summary-label">Success Rate</span>
+            <span class="summary-value" id="successRate">0%</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Charts Section -->
+      <div class="charts-grid">
+        <div class="chart-card" role="img" aria-label="Status distribution pie chart">
+          <h3 class="chart-title"><i class="fas fa-chart-pie"></i> Status Distribution</h3>
+          <div class="chart-wrapper">
+            <canvas id="pieChart" aria-label="Pie chart showing application status distribution"></canvas>
+          </div>
+          <p class="chart-empty" id="pieEmpty">No data yet. Add applications to see chart.</p>
+        </div>
+        <div class="chart-card" role="img" aria-label="Monthly applications bar chart">
+          <h3 class="chart-title"><i class="fas fa-chart-bar"></i> Monthly Applications</h3>
+          <div class="chart-wrapper">
+            <canvas id="barChart" aria-label="Bar chart showing monthly application counts"></canvas>
+          </div>
+          <p class="chart-empty" id="barEmpty">No data yet. Add applications to see chart.</p>
+        </div>
+      </div>
+
+      <!-- Recent Applications (Dashboard) -->
+      <div class="recent-section">
+        <h3 class="chart-title"><i class="fas fa-clock-rotate-left"></i> Recent Applications</h3>
+        <div id="recentApplications" class="recent-list">
+          <div class="empty-state small">
+            <i class="fas fa-inbox"></i>
+            <p>No recent applications</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== APPLICATIONS SECTION ===== -->
+    <section class="section hidden" id="applications" aria-label="Applications list">
+      <div class="section-header">
+        <h2 class="section-title"><i class="fas fa-list-check"></i> All Applications</h2>
+        <button class="btn-primary" onclick="openModal()">
+          <i class="fas fa-plus"></i> Add Application
+        </button>
+      </div>
+
+      <!-- Search, Filter, Sort Bar -->
+      <div class="controls-bar" role="search" aria-label="Filter and search applications">
+        <div class="search-wrapper">
+          <i class="fas fa-search search-icon"></i>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by company name..."
+            oninput="filterApplications()"
+            aria-label="Search applications by company name"
+          />
+          <button class="clear-search" id="clearSearch" onclick="clearSearch()" aria-label="Clear search" style="display:none;">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="filter-controls">
+          <select id="statusFilter" onchange="filterApplications()" aria-label="Filter by status">
+            <option value="all">All Statuses</option>
+            <option value="Applied">Applied</option>
+            <option value="Interview">Interview</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Selected">Selected</option>
+          </select>
+          <select id="sortBy" onchange="filterApplications()" aria-label="Sort applications">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="company">Company A–Z</option>
+            <option value="status">By Status</option>
+          </select>
+          <div class="view-toggle" role="group" aria-label="View mode">
+            <button class="view-btn active" id="cardViewBtn" onclick="setView('card')" aria-label="Card view" title="Card View">
+              <i class="fas fa-th-large"></i>
+            </button>
+            <button class="view-btn" id="tableViewBtn" onclick="setView('table')" aria-label="Table view" title="Table View">
+              <i class="fas fa-table"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Info -->
+      <div class="results-info" id="resultsInfo" aria-live="polite"></div>
+
+      <!-- Applications Grid (Card View) -->
+      <div class="applications-grid" id="applicationsGrid"></div>
+
+      <!-- Applications Table (Table View) -->
+      <div class="table-wrapper hidden" id="tableWrapper">
+        <table class="applications-table" aria-label="Applications table">
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Role</th>
+              <th>Location</th>
+              <th>Package</th>
+              <th>Applied Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="applicationsTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <i class="fas fa-folder-open"></i>
+        <h3>No Applications Found</h3>
+        <p>Start tracking your job applications by clicking the button below.</p>
+        <button class="btn-primary" onclick="openModal()">
+          <i class="fas fa-plus"></i> Add Your First Application
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== ADD / EDIT MODAL ===== -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="handleOverlayClick(event)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">
+          <i class="fas fa-plus-circle"></i> Add Application
+        </h2>
+        <button class="modal-close" onclick="closeModal()" aria-label="Close modal">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <form id="applicationForm" class="application-form" novalidate onsubmit="handleFormSubmit(event)">
+        <!-- Hidden field for edit mode -->
+        <input type="hidden" id="editId" />
+
+        <div class="form-grid">
+          <!-- Company Name -->
+          <div class="form-group full-width">
+            <label for="companyName" class="form-label">
+              <i class="fas fa-building"></i> Company Name <span class="required">*</span>
+            </label>
+            <input
+              type="text"
+              id="companyName"
+              class="form-input"
+              placeholder="e.g. Google, TCS, Infosys"
+              required
+              aria-required="true"
+            />
+            <span class="error-msg" id="companyError">Company name is required.</span>
+          </div>
+
+          <!-- Role -->
+          <div class="form-group">
+            <label for="role" class="form-label">
+              <i class="fas fa-user-tie"></i> Role <span class="required">*</span>
+            </label>
+            <input
+              type="text"
+              id="role"
+              class="form-input"
+              placeholder="e.g. SDE Intern, Data Analyst"
+              required
+              aria-required="true"
+            />
+            <span class="error-msg" id="roleError">Role is required.</span>
+          </div>
+
+          <!-- Location -->
+          <div class="form-group">
+            <label for="location" class="form-label">
+              <i class="fas fa-location-dot"></i> Location
+            </label>
+            <input
+              type="text"
+              id="location"
+              class="form-input"
+              placeholder="e.g. Bangalore, Remote"
+            />
+          </div>
+
+          <!-- Package -->
+          <div class="form-group">
+            <label for="package" class="form-label">
+              <i class="fas fa-indian-rupee-sign"></i> Package / Stipend
+            </label>
+            <input
+              type="text"
+              id="package"
+              class="form-input"
+              placeholder="e.g. 12 LPA, ₹20,000/month"
+            />
+          </div>
+
+          <!-- Applied Date -->
+          <div class="form-group">
+            <label for="appliedDate" class="form-label">
+              <i class="fas fa-calendar-days"></i> Applied Date
+            </label>
+            <input
+              type="date"
+              id="appliedDate"
+              class="form-input"
+            />
+          </div>
+
+          <!-- Status -->
+          <div class="form-group full-width">
+            <label for="status" class="form-label">
+              <i class="fas fa-circle-dot"></i> Status <span class="required">*</span>
+            </label>
+            <div class="status-options" role="radiogroup" aria-label="Application status">
+              <label class="status-option applied">
+                <input type="radio" name="status" value="Applied" checked />
+                <span><i class="fas fa-paper-plane"></i> Applied</span>
+              </label>
+              <label class="status-option interview">
+                <input type="radio" name="status" value="Interview" />
+                <span><i class="fas fa-comments"></i> Interview</span>
+              </label>
+              <label class="status-option rejected">
+                <input type="radio" name="status" value="Rejected" />
+                <span><i class="fas fa-times-circle"></i> Rejected</span>
+              </label>
+              <label class="status-option selected">
+                <input type="radio" name="status" value="Selected" />
+                <span><i class="fas fa-check-circle"></i> Selected</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div class="form-group full-width">
+            <label for="notes" class="form-label">
+              <i class="fas fa-note-sticky"></i> Notes
+            </label>
+            <textarea
+              id="notes"
+              class="form-textarea"
+              placeholder="Add any notes about this application, interview rounds, contacts, etc."
+              rows="3"
+              aria-label="Application notes"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-outline" onclick="closeModal()">
+            <i class="fas fa-xmark"></i> Cancel
+          </button>
+          <button type="submit" class="btn-primary" id="submitBtn">
+            <i class="fas fa-floppy-disk"></i> Save Application
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== DELETE CONFIRM MODAL ===== -->
+  <div class="modal-overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card confirm-modal">
+      <div class="confirm-icon">
+        <i class="fas fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="deleteModalTitle">Delete Application?</h3>
+      <p>Are you sure you want to delete this application? This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn-outline" onclick="closeDeleteModal()">Cancel</button>
+        <button class="btn-danger" id="confirmDeleteBtn" onclick="confirmDelete()">
+          <i class="fas fa-trash"></i> Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+
+  <!-- ===== SCROLL TO TOP ===== -->
+  <button class="scroll-top" id="scrollTop" onclick="scrollToTop()" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <!-- Custom Script -->
+  <script src="script.js"></script>
+</body>
+</html>
