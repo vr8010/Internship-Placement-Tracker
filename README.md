@@ -124,14 +124,3 @@ No additional setup or dependencies required.
 | Selected  | Offer received                 |
 | Rejected  | Application rejected           |
 
-
-
-## 👨‍💻 Author
-
-Created as a modern frontend project to demonstrate:
-
-* DOM manipulation
-* State management using LocalStorage
-* Responsive UI design
-* Clean, structured JavaScript architecture
-
